@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Smart AI</title>
+  <style>
+    /* Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #0d1117;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #e6edf3;
+      overflow: hidden;
+    }
+
+    /* Ad Overlay */
+    .ad-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000e6;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .ad-container-full {
+      width: 90%;
+      max-width: 600px;
+      height: 350px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.6);
+    }
+
+    .ad-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .countdown {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      color: #f0f6fc;
+    }
+
+    .skip-ad-btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 6px;
+      background: #238636;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* App Container */
+    .app-content {
+      display: none;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .app-header {
+      background: #161b22;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-bottom: 1px solid #30363d;
+    }
+
+    /* Chat Area */
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #0d1117;
+    }
+
+    .message {
+      padding: 12px 14px;
+      border-radius: 12px;
+      max-width: 75%;
+      word-wrap: break-word;
+      line-height: 1.4;
+    }
+
+    .message.user {
+      background: #238636;
+      align-self: flex-end;
+      color: #fff;
+    }
+
+    .message.bot {
+      background: #30363d;
+      align-self: flex-start;
+      color: #e6edf3;
+    }
+
+    /* Input Bar */
+    .chat-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: #161b22;
+      border-top: 1px solid #30363d;
+    }
+
+    #user-input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      background: #0d1117;
+      color: #e6edf3;
+    }
+
+    .chat-controls button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #238636;
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .chat-controls button:hover {
+      background: #2ea043;
+    }
+
+    #clear-btn {
+      background: #d73a49;
+    }
+
+    #clear-btn:hover {
+      background: #f85149;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ad Overlay -->
+  <div class="ad-overlay" id="ad-overlay">
+    <div class="countdown" id="countdown">Ad: 15s</div>
+    <div class="ad-container-full">
+      <iframe src="https://www.revenuecpmgate.com/tju3nhjmkx?key=fbd3c297c44a904a5a9e12b3644054de"
+              class="ad-frame"></iframe>
+    </div>
+    <button class="skip-ad-btn" id="skip-ad-btn">Skip Ad</button>
+  </div>
+
+  <!-- App Content -->
+  <div class="app-content" id="app-content">
+    <div class="app-header">🤖 Smart AI</div>
+
+    <div id="chat-box"></div>
+
+    <div class="chat-controls">
+      <input type="text" id="user-input" placeholder="Type your message...">
+      <button id="send-btn">➤</button>
+      <button id="clear-btn">✕</button>
+    </div>
+  </div>
+
+  <script>
+    // Ad
+    const adOverlay = document.getElementById('ad-overlay');
+    const skipAdBtn = document.getElementById('skip-ad-btn');
+    const appContent = document.getElementById('app-content');
+    const countdownEl = document.getElementById('countdown');
+
+    let countdown = 15;
+    let countdownInterval;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      countdownInterval = setInterval(() => {
+        countdown--;
+        countdownEl.textContent = `Ad: ${countdown}s`;
+        if (countdown <= 0) {
+          clearInterval(countdownInterval);
+          skipAd();
+        }
+      }, 1000);
+    });
+
+    skipAdBtn.addEventListener('click', () => {
+      clearInterval(countdownInterval);
+      skipAd();
+    });
+
+    function skipAd() {
+      adOverlay.style.display = 'none';
+      appContent.style.display = 'flex';
+      initChat();
+    }
+
+    // Chat
+    const API_KEY = "AIzaSyAMBF1xeNkSJgbgbFh_MG1UKIdX1zBm8y4";
+    const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const clearBtn = document.getElementById("clear-btn");
+
+    function initChat() {
+      appendMessage("bot", "👋 Welcome to Smart AI! How can I assist you?");
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    userInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+    clearBtn.addEventListener("click", clearChat);
+
+    function sendMessage() {
+      const userMessage = userInput.value.trim();
+      if (!userMessage) return;
+
+      appendMessage("user", userMessage);
+      userInput.value = "";
+
+      const loadingMessage = appendMessage("bot", "Smart AI is typing...");
+
+      fetch(`${API_URL}?key=${API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: userMessage }] }],
+        }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          chatBox.removeChild(loadingMessage);
+          const botMessage = data.candidates?.[0]?.content?.parts?.[0]?.text || "⚠️ Sorry, I didn't get that.";
+          appendMessage("bot", botMessage);
+        })
+        .catch(() => {
+          chatBox.removeChild(loadingMessage);
+          appendMessage("bot", "⚠️ Network error, please try again.");
+        });
+    }
+
+    function appendMessage(sender, message) {
+      const msg = document.createElement("div");
+      msg.classList.add("message", sender);
+      msg.innerHTML = `<p>${message}</p>`;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return msg;
+    }
+
+    function clearChat() {
+      chatBox.innerHTML = "";
+      appendMessage("bot", "👋 Welcome back to Smart AI!");
+    }
+  </script>
+</body>
+</html>
